@@ -279,6 +279,7 @@ section { position: relative; }
   .mark { font-size: 22px; }
   .hero h1 { font-size: 19vw; top: auto; bottom: 330px; }
   .hero::after { height: 70%; }
+  .hero .scene-img { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 10%); mask-image: linear-gradient(180deg, transparent 0, #000 10%); }
   .steps { grid-template-columns: 1fr; }
   .hist { grid-template-columns: 1fr; }
   .rows li { grid-template-columns: 48px 1fr auto; }

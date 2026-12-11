@@ -1,6 +1,6 @@
-import { boot } from './common.js?v=1796956292';
-import { Scene } from './board.js?v=1796956292';
-import { fontsReady } from './ads.js?v=1796956292';
+import { boot } from './common.js?v=1796956481';
+import { Scene } from './board.js?v=1796956481';
+import { fontsReady } from './ads.js?v=1796956481';
 
 boot();
 const $ = (id) => document.getElementById(id);

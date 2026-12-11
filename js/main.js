@@ -1,6 +1,6 @@
-import { boot, resolveCoin, estimate, fmt, money, REDUCE, pick } from './common.js?v=1796956292';
-import { Scene } from './board.js?v=1796956292';
-import { COINS, HOUSE, statsFor, drawAd, loadArt, artSrc, fontsReady, seeded } from './ads.js?v=1796956292';
+import { boot, resolveCoin, estimate, fmt, money, REDUCE, pick } from './common.js?v=1796956481';
+import { Scene } from './board.js?v=1796956481';
+import { COINS, HOUSE, statsFor, drawAd, loadArt, artSrc, fontsReady, seeded } from './ads.js?v=1796956481';
 
 boot();
 const mobile = () => innerWidth < 700;
@@ -153,3 +153,6 @@ document.querySelectorAll('[data-count]').forEach((el) => {
 /* ---------- house coin ---------- */
 const house = new Scene($('houseScene'), 'desert', { small: mobile(), res: 900, lazy: true, focus: [0.75, 0.3], anchor: mobile() ? [0.5, 0.3] : [0.75, 0.42] });
 house.ready.then(() => house.show(0, HOUSE, { instant: true }));
+
+/* short placeholders on phones */
+if (matchMedia('(max-width: 600px)').matches) document.querySelectorAll('.paste input').forEach((i) => { i.placeholder = 'Paste a coin'; });
