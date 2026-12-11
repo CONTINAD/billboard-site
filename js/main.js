@@ -1,8 +1,10 @@
-import { boot, resolveCoin, estimate, fmt, money, REDUCE, pick } from './common.js?v=1796956481';
-import { Scene } from './board.js?v=1796956481';
-import { COINS, HOUSE, statsFor, drawAd, loadArt, artSrc, fontsReady, seeded } from './ads.js?v=1796956481';
+import { boot, resolveCoin, estimate, fmt, money, REDUCE, pick } from './common.js?v=1796957320';
+import { Scene } from './board.js?v=1796957320';
+import { COINS, HOUSE, statsFor, drawAd, loadArt, artSrc, fontsReady, seeded } from './ads.js?v=1796957320';
+import * as snd from './sound.js?v=1796957320';
+import { icon } from './icons.js?v=1796957320';
 
-boot();
+const { lenis } = boot();
 const mobile = () => innerWidth < 700;
 const $ = (id) => document.getElementById(id);
 
@@ -47,12 +49,53 @@ hero.ready.then(async () => {
   heroTimer = setInterval(heroNext, 5200);
 });
 
+
+/* ---------- preloader: an honest count of what's actually loading ---------- */
+let revealDone; const revealed = new Promise((r) => (revealDone = r));
+const ld = { done: 0, total: 0, shown: 0 };
+const track = (p) => { ld.total++; return Promise.resolve(p).catch(() => {}).finally(() => { ld.done++; }); };
+let drive = null;
+const loads = [
+  track(fontsReady),
+  track(hero.ready),
+  ...[...COINS, HOUSE].map((c) => track(loadArt(artSrc(c)))),
+  track(import('./drive.js?v=1796957320').then((m) => m.createDrive($('driveCanvas'), {
+    mobile: mobile(), reduce: REDUCE,
+    onPass: (n) => { $('hudPassed').textContent = n; snd.whoosh(); },
+    onFlip: (i, on) => { if (on) snd.tick(); },
+  })).then((d) => { drive = d; }).catch((e) => { console.warn('drive off', e); document.body.classList.add('no-drive'); })),
+];
+if (lenis) lenis.stop();
+function reveal() {
+  if (reveal.done) return; reveal.done = true;
+  const L = $('loader');
+  document.body.classList.remove('loading'); if (lenis) lenis.start();
+  const gone = () => { L.style.display = 'none'; };
+  if (REDUCE || !window.gsap) { L.style.transition = 'opacity .3s'; L.style.opacity = 0; setTimeout(gone, 320); revealDone(); return; }
+  gsap.timeline({ onComplete: gone })
+    .to('#loader .ld-bot, #loader .ld-top, #loader .ld-bar', { yPercent: -30, autoAlpha: 0, duration: 0.45, ease: 'power2.in' })
+    .to(L, { clipPath: 'inset(0 0 100% 0)', duration: 0.9, ease: 'expo.inOut' }, '-=0.15')
+    .add(() => revealDone(), '-=0.55');
+}
+(function count() {
+  if (reveal.done) return;
+  const target = ld.total ? ld.done / ld.total : 0;
+  ld.shown += (target - ld.shown) * 0.18; if (target - ld.shown < 0.004) ld.shown = target;
+  $('ldN').textContent = Math.round(ld.shown * 100); $('ldBar').style.transform = `scaleX(${ld.shown})`;
+  if (ld.shown >= 1) { setTimeout(reveal, 160); return; }
+  requestAnimationFrame(count);
+})();
+$('loader').addEventListener('click', reveal);
+setTimeout(reveal, 9000); // never hold the page hostage
+
 /* ---------- headline entrance ---------- */
 if (window.gsap && !REDUCE) {
-  document.fonts.ready.then(() => {
+  gsap.set('#heroTitle, .hero-foot', { autoAlpha: 0 });
+  revealed.then(() => {
+    gsap.set('#heroTitle, .hero-foot', { autoAlpha: 1 });
     const split = SplitText.create('#heroTitle', { type: 'lines', mask: 'lines' });
-    gsap.from(split.lines, { yPercent: 110, duration: 1.1, ease: 'power4.out', stagger: 0.08, delay: 0.1 });
-    gsap.from('.hero-foot > *', { y: 24, autoAlpha: 0, duration: 0.9, ease: 'power3.out', delay: 0.5, stagger: 0.1 });
+    gsap.from(split.lines, { yPercent: 110, duration: 1.1, ease: 'expo.out', stagger: 0.08 });
+    gsap.from('.hero-foot > *', { y: 24, autoAlpha: 0, duration: 0.9, ease: 'expo.out', delay: 0.35, stagger: 0.1 });
   });
 }
 
@@ -75,8 +118,8 @@ const startCity = () => { if (cityStarted) return; cityStarted = true; city.read
 if (window.ScrollTrigger) ScrollTrigger.create({ trigger: '#try', start: 'top 85%', onEnter: startCity }); else startCity();
 
 /* ---------- paste: your coin on the boards ---------- */
-async function handlePaste(q, fromHero) {
-  const est = $('estimate');
+async function handlePaste(q, fromHero, estEl) {
+  const est = estEl || $('estimate');
   est.textContent = 'Looking it up…';
   const r = await resolveCoin(q);
   if (!r) { est.textContent = 'Paste a pump.fun link, a contract address or a ticker.'; return; }
@@ -96,9 +139,11 @@ async function handlePaste(q, fromHero) {
   pinned = coin; clearInterval(heroTimer);
   heroShow(coin, 'Your coin · preview', paid);
   cityShow(coin);
+  if (drive) drive.setYours(coin);
   if (fromHero) setTimeout(() => { pinned = null; heroTimer = setInterval(heroNext, 5200); }, 16000);
 }
 $('pasteHero').addEventListener('submit', (e) => { e.preventDefault(); const q = $('pasteHeroIn').value; handlePaste(q, true); });
+$('pasteDrive').addEventListener('submit', (e) => { e.preventDefault(); handlePaste($('pasteDriveIn').value, false, $('driveEst')); });
 $('pasteCity').addEventListener('submit', (e) => { e.preventDefault(); handlePaste($('pasteCityIn').value, false); });
 
 /* ---------- how it works visuals ---------- */
@@ -156,3 +201,83 @@ house.ready.then(() => house.show(0, HOUSE, { instant: true }));
 
 /* short placeholders on phones */
 if (matchMedia('(max-width: 600px)').matches) document.querySelectorAll('.paste input').forEach((i) => { i.placeholder = 'Paste a coin'; });
+
+/* ---------- scroll velocity (feeds the screens, the marquee and the sound) ---------- */
+let vel = 0, lastY = scrollY, lastT = performance.now(), velS = 0;
+addEventListener('scroll', () => { const now = performance.now(); const dt = Math.max(now - lastT, 8); vel = (scrollY - lastY) / dt; lastY = scrollY; lastT = now; }, { passive: true });
+if (window.gsap) gsap.ticker.add(() => { velS += (vel - velS) * 0.12; vel *= 0.9; });
+
+/* ---------- the drive ---------- */
+let driveP = 0, driveT = 0, driveOn = false;
+if (window.gsap && !REDUCE) {
+  ScrollTrigger.create({ trigger: '#drive', start: 'top top', end: 'bottom bottom', onUpdate: (st) => { driveT = st.progress; } });
+  ScrollTrigger.create({ trigger: '#drive', start: 'top bottom', end: 'bottom top', onToggle: (st) => { driveOn = st.isActive; } });
+  gsap.ticker.add(() => {
+    snd.setSpeed(Math.min(Math.abs(velS) / 3, 1), driveOn);
+    if (!driveOn || !drive) return;
+    driveP += (driveT - driveP) * 0.09;
+    drive.set(driveP, Math.max(-1, Math.min(1, velS / 4)));
+    drive.frame();
+    $('driveBar').style.transform = `scaleX(${driveP})`;
+  });
+  revealed.then(() => {
+    const chs = gsap.utils.toArray('.drive-ch');
+    const tl = gsap.timeline({ scrollTrigger: { trigger: '#drive', start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
+    const W = [[0.02, 0.2], [0.27, 0.46], [0.52, 0.72], [0.9, 1]];
+    chs.forEach((ch, i) => {
+      const split = SplitText.create(ch.querySelector('.h2'), { type: 'lines', mask: 'lines' });
+      const rest = ch.querySelectorAll('.kicker, .drive-sub, form, .drive-est');
+      const [a, b] = W[i];
+      gsap.set(ch, { autoAlpha: 1 });
+      tl.fromTo(split.lines, { yPercent: 110 }, { yPercent: 0, duration: 0.05, stagger: 0.008, ease: 'expo.out', immediateRender: true }, a)
+        .fromTo(rest, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.04, ease: 'expo.out', immediateRender: true }, a + 0.01);
+      if (i < 3) tl.to(split.lines, { yPercent: -110, duration: 0.04, stagger: 0.006, ease: 'power2.in' }, b - 0.04)
+        .to(rest, { autoAlpha: 0, duration: 0.03, ease: 'power2.in' }, b - 0.04);
+    });
+    tl.set({}, {}, 1);
+  });
+} else {
+  document.body.classList.add('drive-static');
+  Promise.all(loads).then(() => { if (drive) { drive.set(1, 0); drive.frame(); } });
+}
+
+/* ---------- how a slot goes live: pinned, sideways on desktop ---------- */
+if (window.gsap && !REDUCE) {
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 900px)', () => {
+    const how = $('how'); const steps = how.querySelector('.steps'); const head = how.querySelector('.how-head'); const wrap = how.querySelector('.wrap');
+    how.classList.add('hz'); steps.prepend(head);
+    const dist = () => steps.scrollWidth - wrap.clientWidth + parseFloat(getComputedStyle(wrap).paddingLeft) * 2;
+    const tw = gsap.to(steps, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: how, start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true } });
+    gsap.utils.toArray('.how.hz .step').forEach((st) => {
+      gsap.fromTo(st.querySelector('.step-vis'), { scale: 0.88, autoAlpha: 0.25 }, { scale: 1, autoAlpha: 1, ease: 'none', scrollTrigger: { trigger: st, containerAnimation: tw, start: 'left 100%', end: 'left 45%', scrub: true } });
+    });
+    return () => { how.classList.remove('hz'); wrap.prepend(head); };
+  });
+}
+
+/* ---------- marquee of ad buys, driven by scroll speed ---------- */
+(function marquee() {
+  const tr = $('mqTrack'); const rnd2 = seeded('mq');
+  const items = COINS.map((c, i) => { const pl = PLACES[(i * 3 + 1) % 7]; return { c, pl, plays: Math.round(120 + rnd2() * 520) }; });
+  const one = items.map(({ c, pl, plays }) => `<span class="mq-i"><canvas width="210" height="70"></canvas><b>$${c.t}</b><span>${pl.where.split(',')[0]} · ${fmt(plays)} plays</span></span><span class="mq-d" aria-hidden="true"></span>`).join('');
+  tr.innerHTML = one + one;
+  fontsReady.then(() => tr.querySelectorAll('canvas').forEach(async (cv, i) => { const c = items[i % items.length].c; drawAd(cv.getContext('2d'), 210, 70, c, await loadArt(artSrc(c)), {}); }));
+  if (REDUCE || !window.gsap) return;
+  let x = 0, dir = -1, half = 0, on = false; const setX = gsap.quickSetter(tr, 'x', 'px');
+  const measure = () => { half = tr.scrollWidth / 2; }; fontsReady.then(measure); addEventListener('resize', measure);
+  ScrollTrigger.create({ trigger: '#marquee', start: 'top bottom', end: 'bottom top', onToggle: (s) => { on = s.isActive; } });
+  gsap.ticker.add((t, dt) => {
+    if (!on || !half) return;
+    if (Math.abs(velS) > 0.05) dir = velS > 0 ? -1 : 1;
+    const speed = 70 * (1 + Math.min(Math.abs(velS) * 2.2, 9));
+    x += dir * speed * dt / 1000; if (x <= -half) x += half; if (x > 0) x -= half; setX(x);
+  });
+})();
+
+/* ---------- sound toggle (off until asked) ---------- */
+$('snd').addEventListener('click', () => {
+  const on = snd.toggle(); const b = $('snd');
+  b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Sound on. Turn sound off' : 'Sound off. Turn sound on');
+  b.querySelector('svg').outerHTML = icon(on ? 'volume-2' : 'volume-x');
+});
