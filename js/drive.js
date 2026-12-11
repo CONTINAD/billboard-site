@@ -1,7 +1,7 @@
 // The drive: a scroll-scrubbed night road lined with digital boards.
 // One WebGL canvas, fog, screens with a signal shader, fake bloom (additive halos on the screens only).
 import * as THREE from '../vendor/three.module.min.js';
-import { COINS, HOUSE, drawAd, loadArt, artSrc, statsFor, fontsReady } from './ads.js?v=1796962007';
+import { COINS, HOUSE, drawAd, loadArt, artSrc, statsFor, fontsReady } from './ads.js?v=1796962352';
 
 const SIG_V = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
 const SIG_F = `

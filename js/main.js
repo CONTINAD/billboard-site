@@ -1,8 +1,8 @@
-import { boot, resolveCoin, estimate, fmt, money, REDUCE, pick } from './common.js?v=1796962007';
-import { Scene, compFor } from './board.js?v=1796962007';
-import { COINS, HOUSE, statsFor, drawAd, loadArt, artSrc, logoSrc, fontsReady, seeded } from './ads.js?v=1796962007';
-import * as snd from './sound.js?v=1796962007';
-import { icon } from './icons.js?v=1796962007';
+import { boot, resolveCoin, estimate, fmt, money, REDUCE, pick } from './common.js?v=1796962352';
+import { Scene, compFor } from './board.js?v=1796962352';
+import { COINS, HOUSE, statsFor, drawAd, loadArt, artSrc, logoSrc, fontsReady, seeded } from './ads.js?v=1796962352';
+import * as snd from './sound.js?v=1796962352';
+import { icon } from './icons.js?v=1796962352';
 
 const { lenis } = boot();
 const mobile = () => innerWidth < 700;
@@ -26,6 +26,17 @@ const hero = new Scene($('heroScene'), 'freeway', {
   focus: [0.71, 0.24], anchor: mobile() ? [0.5, 0.26] : [0.64, 0.27], boardMax: mobile() ? 0.9 : 0, top: true,
 });
 let slot = 0, heroTimer = null, pinned = null;
+function fitHead() {
+  const h = $('heroTitle'), head = $('heroHead'), foot = document.querySelector('.hero-foot > div');
+  if (foot) document.documentElement.style.setProperty('--footH', foot.offsetHeight + 'px');
+  h.style.fontSize = ''; if (innerWidth <= 600) return;
+  const r = hero.rect(0); if (!r) return;
+  const room = r.left - head.getBoundingClientRect().left - 36;
+  const w = h.scrollWidth, cur = parseFloat(getComputedStyle(h).fontSize);
+  const range = document.createRange(); range.selectNodeContents(h); const tw = range.getBoundingClientRect().width || w;
+  if (tw > room && room > 120) h.style.fontSize = Math.max(54, cur * room / tw) + 'px';
+}
+hero.onlayout = fitHead; document.fonts && document.fonts.ready.then(fitHead);
 function setPlate(coin, where, paid) {
   const swap = (el, txt) => {
     if (el.textContent === txt) return;
@@ -59,7 +70,7 @@ const loads = [
   track(fontsReady),
   track(hero.ready),
   ...[...COINS, HOUSE].map((c) => track(loadArt(artSrc(c)))),
-  track(import('./drive.js?v=1796962007').then((m) => m.createDrive($('driveCanvas'), {
+  track(import('./drive.js?v=1796962352').then((m) => m.createDrive($('driveCanvas'), {
     mobile: mobile(), reduce: REDUCE,
     onPass: (n) => { $('hudPassed').textContent = n; snd.whoosh(); },
     onFlip: (i, on) => { if (on) snd.tick(); },
@@ -90,11 +101,12 @@ setTimeout(reveal, 9000); // never hold the page hostage
 
 /* ---------- headline entrance ---------- */
 if (window.gsap && !REDUCE) {
-  gsap.set('#heroTitle, .hero-foot', { autoAlpha: 0 });
+  gsap.set('#heroHead, .hero-foot', { autoAlpha: 0 });
   revealed.then(() => {
-    gsap.set('#heroTitle, .hero-foot', { autoAlpha: 1 });
+    gsap.set('#heroHead, .hero-foot', { autoAlpha: 1 });
     const split = SplitText.create('#heroTitle', { type: 'lines', mask: 'lines' });
-    gsap.from(split.lines, { yPercent: 110, duration: 1.1, ease: 'expo.out', stagger: 0.08 });
+    gsap.from(split.lines, { yPercent: 112, rotate: 2.5, transformOrigin: '0% 100%', duration: 1.15, ease: 'expo.out', stagger: 0.09 });
+    gsap.from('#heroHead .kicker > *', { autoAlpha: 0, x: -8, duration: 0.5, ease: 'power2.out', delay: 0.5, stagger: 0.07 });
     gsap.from('.hero-foot > *', { y: 24, autoAlpha: 0, duration: 0.9, ease: 'expo.out', delay: 0.35, stagger: 0.1 });
   });
 }

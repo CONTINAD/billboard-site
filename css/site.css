@@ -18,6 +18,7 @@
   --live: #ff4b3e;
   --display: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;
   --body: "Sofia Sans", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
   --r: 18px;
   --pad: clamp(20px, 4vw, 64px);
 }
@@ -425,3 +426,15 @@ body.loading { overflow: hidden; }
 .rows .sw img { display: block; width: 100%; height: 100%; }
 .feature-cap .t img, .chip img, .mq-i .mq-l { display: inline-block; }
 @media (max-width: 700px) { .rows .sw { width: 44px; height: 44px; border-radius: 10px; } .coin-hero .who .tok-w { display: none; } }
+
+/* ---------- v5 hero: headline owns the lower-left, sized to clear the board ---------- */
+.hero-head { position: absolute; z-index: 3; left: var(--pad); top: clamp(96px, 15vh, 150px); }
+.hero .hero-head h1 { position: static; letter-spacing: -.035em; line-height: .8; }
+.hero-head .kicker { display: flex; align-items: center; gap: 12px; margin: 0 0 clamp(14px, 2vh, 22px) 4px; font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--led-3); }
+.hero-head .kicker span:first-child { color: var(--sodium); }
+.hero-head .kicker i { width: 28px; height: 1px; background: currentColor; opacity: .6; }
+@media (min-width: 901px) {
+  .hero-head { top: auto; bottom: calc(clamp(28px, 6vh, 64px) + var(--footH, 170px) + clamp(22px, 3.4vh, 40px)); }
+  .hero-sub { margin-bottom: 16px; }
+}
+@media (max-width: 600px) { .hero-head { top: auto; bottom: 330px; } .hero .hero-head h1 { font-size: 19vw; } }

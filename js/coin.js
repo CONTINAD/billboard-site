@@ -1,6 +1,6 @@
-import { boot, fmt, money } from './common.js?v=1796962007';
-import { Scene, compFor } from './board.js?v=1796962007';
-import { COINS, byTicker, statsFor, seeded, drawAd, loadArt, artSrc, logoSrc, fontsReady } from './ads.js?v=1796962007';
+import { boot, fmt, money } from './common.js?v=1796962352';
+import { Scene, compFor } from './board.js?v=1796962352';
+import { COINS, byTicker, statsFor, seeded, drawAd, loadArt, artSrc, logoSrc, fontsReady } from './ads.js?v=1796962352';
 
 boot();
 const $ = (id) => document.getElementById(id);

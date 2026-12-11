@@ -1,5 +1,5 @@
-import { icon } from './icons.js?v=1796962007';
-import { COINS, byTicker, paletteFor } from './ads.js?v=1796962007';
+import { icon } from './icons.js?v=1796962352';
+import { COINS, byTicker, paletteFor } from './ads.js?v=1796962352';
 
 export const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const fmt = (n) => Math.round(n).toLocaleString('en-US');
