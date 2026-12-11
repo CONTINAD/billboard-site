@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch a coin · BILLBOARD</title>
+<meta name="description" content="Make a coin and its first billboard in one go.">
+<meta property="og:image" content="https://continad.github.io/billboard-site/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0f12">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=1796956292">
+</head>
+<body>
+<header class="nav stuck" id="nav">
+  <a class="mark" href="./" aria-label="Billboard home"><i></i>BILLBOARD</a>
+  <div class="nav-right"><span class="pill" title="Launching and ad buying are not live."><b></b>Preview</span></div>
+</header>
+<main class="launch">
+  <form class="launch-form" id="lf" autocomplete="off">
+    <div><p class="kicker"><span data-icon="sparkles"></span>Launch</p><h1 class="h2">Make the coin.<br>Get the board.</h1></div>
+    <div class="row2">
+      <div class="field"><label for="fName">Name</label><input type="text" id="fName" value="Night Owl" maxlength="28"></div>
+      <div class="field"><label for="fTick">Ticker</label><input type="text" id="fTick" value="OWL" maxlength="10"></div>
+    </div>
+    <div class="field"><label for="fLine">The line on the board</label><input type="text" id="fLine" value="Up all night." maxlength="34"></div>
+    <div class="field"><label for="fImg">Coin image</label>
+      <label class="drop" for="fImg"><span data-icon="image-plus"></span><span id="fImgTxt">Add an image. Flow builds the ad around it.</span><input class="sr" type="file" id="fImg" accept="image/*"></label>
+    </div>
+    <div class="field"><span style="font-size:14px;color:var(--led-2);font-weight:600">Board colour</span><div class="swatches" id="sw"></div></div>
+    <div class="field"><span style="font-size:14px;color:var(--led-2);font-weight:600">Creator fee split</span>
+      <div class="split-ui">
+        <input type="range" id="fSplit" min="30" max="100" step="5" value="70" aria-label="Share of creator fees that buys ads">
+        <div class="split-legend">
+          <div><strong id="lAds">70%</strong>buys ads</div>
+          <div><strong id="lYou">30%</strong>to you</div>
+          <div><strong>10%</strong>of ad spend buys $BILLBOARD</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-sodium" type="submit" style="height:56px;font-size:17px">Launch on pump.fun<span data-icon="arrow-right"></span></button>
+    <p class="launch-note" id="note">Preview: nothing launches and no wallet is asked for. When it’s live, this sets your pump.fun fee split so one of your fee wallets is the coin’s ad wallet.</p>
+  </form>
+  <div class="launch-stage">
+    <div class="scene" id="lScene"></div>
+    <div class="plate"><div class="now"><b></b><span>Your first board</span></div><span id="lWhere">I-35 N, Austin TX · tonight</span></div>
+  </div>
+</main>
+<script type="module" src="js/launch.js?v=1796956292"></script>
+</body>
+</html>

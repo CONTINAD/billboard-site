@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BILLBOARD: the coin that advertises itself</title>
+<meta name="description" content="Launch a coin on pump.fun. Its creator fees buy real ads: digital billboards, DexScreener boosts and labelled paid posts.">
+<meta property="og:title" content="BILLBOARD: the coin that advertises itself">
+<meta property="og:description" content="Creator fees buy real ads. Every trade pays for the next slot.">
+<meta property="og:image" content="https://continad.github.io/billboard-site/assets/share.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://continad.github.io/billboard-site/assets/share.jpg">
+<meta name="theme-color" content="#0a0f12">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/scenes/freeway.jpg" media="(min-width: 700px)">
+<link rel="preload" as="image" href="assets/scenes/freeway-s.jpg" media="(max-width: 699px)">
+<link rel="stylesheet" href="vendor/lenis.css">
+<link rel="stylesheet" href="css/site.css?v=1796956292">
+</head>
+<body>
+<header class="nav" id="nav">
+  <a class="mark" href="./" aria-label="Billboard home"><i></i>BILLBOARD</a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#how">How it works</a><a href="#running">Running now</a><a href="coin.html?t=GOOSE">Coin page</a><a href="#faq">FAQ</a>
+  </nav>
+  <div class="nav-right">
+    <span class="pill" title="Launching and ad buying are not live. Numbers are simulated."><b></b>Preview</span>
+    <a class="btn btn-sodium" href="launch.html">Launch a coin</a>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="top" aria-label="Intro">
+  <div class="scene" id="heroScene"></div>
+  <div class="hero-left"></div>
+  <h1 id="heroTitle">The coin that<br>advertises<br>itself.</h1>
+  <div class="hero-foot">
+    <div>
+      <p class="hero-sub"><strong>Creator fees buy real ads.</strong> Billboards, DexScreener boosts, paid posts. Every trade buys the next slot.</p>
+      <form class="paste" id="pasteHero" autocomplete="off">
+        <label class="sr" for="pasteHeroIn">Coin link, address or ticker</label>
+        <span data-icon="link"></span>
+        <input id="pasteHeroIn" name="q" placeholder="Paste a pump.fun link or $TICKER" spellcheck="false">
+        <button class="btn btn-sodium" type="submit">Put it on the board</button>
+      </form>
+    </div>
+    <div class="plate" id="plate" aria-live="polite">
+    <div class="now"><b></b><span>Now showing</span> <span id="plateT">$GOOSE</span></div>
+    <span class="roll"><span id="plateWhere">I-405 S, Los Angeles · slot 1 of 8</span></span>
+    <span class="roll"><span id="platePaid">Paid for by 4,812 trades</span></span>
+  </div>
+  </div>
+</section>
+
+<section class="try" id="try" aria-label="Your coin on every screen">
+  <div class="scene" id="cityScene"></div>
+  <div class="try-head">
+    <h2 class="h2">One coin.<br>Every screen.</h2>
+  </div>
+  <div class="try-foot">
+    <div class="chips" id="chips"></div>
+    <form class="paste" id="pasteCity" autocomplete="off">
+      <label class="sr" for="pasteCityIn">Coin link, address or ticker</label>
+      <span data-icon="link"></span>
+      <input id="pasteCityIn" name="q" placeholder="pump.fun link, contract address or $TICKER" spellcheck="false">
+      <button class="btn btn-sodium" type="submit">Run it</button>
+    </form>
+    <p class="estimate" id="estimate">One design, cut for every face it buys. Paste a live coin to see what its fees would pay for.</p>
+  </div>
+</section>
+
+<section class="how" id="how" aria-labelledby="howT">
+  <div class="wrap">
+    <div class="how-head">
+      <div><p class="kicker"><span data-icon="repeat"></span>How it works</p><h2 class="h2" id="howT">Trades in.<br>Ads out.</h2></div>
+      <p class="lede">Your coin already earns a creator fee on every trade. BILLBOARD turns a share of it into ads you can drive past.</p>
+    </div>
+    <div class="steps">
+      <article class="step">
+        <div class="step-vis"><div class="v-split" id="vSplit">
+          <div class="tick"><span>Creator fees today</span><span id="vFees">$1,284.60</span></div>
+          <div class="row ad"><span>Ad wallet</span><strong>70%</strong><div class="bar"><i style="width:70%"></i></div></div>
+          <div class="row"><span>You</span><strong>30%</strong><div class="bar"><i style="width:30%"></i></div></div>
+          <div class="tick"><span>Split on pump.fun, up to 10 wallets</span></div>
+        </div></div>
+        <div class="step-txt"><p class="step-n">01</p><h3>Fees</h3><p>Every trade pays a creator fee. Point a share of it at your coin’s ad wallet. You pick the split.</p></div>
+      </article>
+      <article class="step">
+        <div class="step-vis"><div class="v-sizes" id="vSizes">
+          <div class="sz bb"><canvas data-w="840" data-h="280"></canvas><span>Billboard 3:1</span></div>
+          <div class="sz sq"><canvas data-w="480" data-h="480"></canvas><span>X post 16:9</span></div>
+          <div class="sz tall"><canvas data-w="400" data-h="660"></canvas><span>Shelter 9:16</span></div>
+        </div></div>
+        <div class="step-txt"><p class="step-n">02</p><h3>Flow makes the ad</h3><p>Google Flow draws the art from your coin. One design, cut for boards, DexScreener and X.</p></div>
+      </article>
+      <article class="step">
+        <div class="step-vis"><div class="v-ticket">
+          <div class="t-top"><span>Play booked</span><span>#0412</span></div>
+          <div class="t-big">I-10 W<br>Phoenix AZ</div>
+          <div class="t-grid">
+            <div><small>Window</small><b>9 pm – 1 am</b></div><div><small>Plays</small><b>480</b></div>
+            <div><small>Max per play</small><b>$0.26</b></div><div><small>From fees</small><b>$124.80</b></div>
+          </div>
+        </div></div>
+        <div class="step-txt"><p class="step-n">03</p><h3>The wallet buys the slot</h3><p>When the wallet has enough, it bids on billboard plays and boosts, inside a daily cap you set.</p></div>
+      </article>
+      <article class="step">
+        <div class="step-vis"><div class="v-proof" id="vProof"></div><span class="stamp">12 09 26 · 21:47</span></div>
+        <div class="step-txt"><p class="step-n">04</p><h3>You get the photo</h3><p>Every play comes back logged. Holders who drive past snap the board for a tip. It all lands on your coin page.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="feed" id="running" aria-labelledby="runT">
+  <div class="wrap">
+    <div class="feed-head">
+      <div><p class="kicker"><span data-icon="radio"></span>Running now</p><h2 class="h2" id="runT">Paid for<br>by trades.</h2></div>
+      <div class="totals">
+        <div><strong data-count="18412">0</strong>plays bought</div>
+        <div><strong data-count="421">0</strong>k impressions</div>
+        <div><strong data-count="96">0</strong>k trades paying</div>
+      </div>
+    </div>
+    <div class="feed-grid">
+      <a class="feature" id="feature" href="coin.html?t=GOOSE" aria-label="Open coin page">
+        <div class="scene" id="featureScene"></div>
+        <div class="feature-cap">
+          <div><div class="t" id="fT">$GOOSE</div><div class="m" id="fM">I-10 W, Phoenix AZ · 21:47</div></div>
+          <div class="paid"><strong id="fP">4,812</strong>trades paid for this</div>
+        </div>
+      </a>
+      <div>
+        <ul class="rows" id="rows"></ul>
+        <p class="feed-note">Simulated placements. Ad buying turns on after launch.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="house" aria-labelledby="houseT">
+  <div class="scene" id="houseScene"></div>
+  <div class="wrap">
+    <p class="kicker"><span data-icon="megaphone"></span>The house coin</p>
+    <h2 class="h2" id="houseT">$BILLBOARD buys itself back.</h2>
+    <p class="lede">We keep 10% of every ad budget. All of it buys $BILLBOARD on the open market. More coins advertising means more buying.</p>
+    <div class="house-split">
+      <div><strong>10%</strong>of ad spend goes to buybacks</div>
+      <div><strong>0</strong>launch fee on top of pump.fun’s</div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq" aria-labelledby="faqT">
+  <div class="wrap faq-grid">
+    <div><p class="kicker"><span data-icon="eye"></span>Straight answers</p><h2 class="h2" id="faqT">Fine<br>print.</h2></div>
+    <div>
+      <details class="qa" open><summary>Is ad buying live?<span data-icon="chevron-down"></span></summary>
+        <p>No. This is a preview. Launching, fee routing and ad buying are not switched on yet, and the numbers on this page are simulated.</p></details>
+      <details class="qa"><summary>Will billboard companies run memecoin ads?<span data-icon="chevron-down"></span></summary>
+        <p>Some will, some won’t. Every screen owner reviews each creative, usually within 24 to 48 hours, and can say no. We book screens that have run crypto before and never promise a placement.</p></details>
+      <details class="qa"><summary>Why paid posts instead of X ads?<span data-icon="chevron-down"></span></summary>
+        <p>X’s ad policy doesn’t cover memecoin promotion, so paid X ads would almost certainly be rejected. Instead we pay creators for posts that carry X’s Paid Partnership label, which X allows in most countries (not the UK, EU or Australia).</p></details>
+      <details class="qa"><summary>Are DexScreener boosts automatic?<span data-icon="chevron-down"></span></summary>
+        <p>Half. DexScreener only sells boosts on its own site, so a person on our side presses buy. The bot then confirms the boost is live through DexScreener’s public API and logs it.</p></details>
+      <details class="qa"><summary>What do the ads say?<span data-icon="chevron-down"></span></summary>
+        <p>The ticker, one line, and “Paid for by N trades”. No price talk and no promises of returns. Screen owners reject that, and it shouldn’t be on a billboard anyway.</p></details>
+      <details class="qa"><summary>What does a play cost?<span data-icon="chevron-down"></span></summary>
+        <p>Digital boards sell plays by auction, a few cents to a few dollars each. Blip’s own example is about $0.25 a play, plus a 5% fee. We take 10% of ad spend for buybacks and nothing else.</p></details>
+      <details class="qa"><summary>Where does the money sit?<span data-icon="chevron-down"></span></summary>
+        <p>Each coin gets its own ad wallet, set as one of its pump.fun fee recipients. The address is on the coin page so anyone can match the spend to the plays.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="foot-cta">
+    <h2 class="h2">Make the coin.<br>We’ll make the ad.</h2>
+    <a class="btn btn-sodium" href="launch.html">Launch a coin<span data-icon="arrow-right"></span></a>
+  </div>
+  <div class="giant" id="giant" aria-hidden="true">BILLBOARD</div>
+  <div class="foot-bar"><span>Preview. Not live. Coins shown are made up. Art made with Google Flow.</span><span>Not financial advice. Ads never promise returns.</span></div>
+</footer>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/SplitText.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script type="module" src="js/main.js?v=1796956292"></script>
+</body>
+</html>
