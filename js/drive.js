@@ -1,7 +1,7 @@
 // The drive: a scroll-scrubbed night road lined with digital boards.
 // One WebGL canvas, fog, screens with a signal shader, fake bloom (additive halos on the screens only).
 import * as THREE from '../vendor/three.module.min.js';
-import { COINS, HOUSE, drawAd, loadArt, artSrc, statsFor, fontsReady } from './ads.js?v=1796957876';
+import { COINS, HOUSE, drawAd, loadArt, artSrc, statsFor, fontsReady } from './ads.js?v=1796960052';
 
 const SIG_V = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
 const SIG_F = `
@@ -65,13 +65,13 @@ function roadTex() {
 
 function adCanvas(coin, art, w = 1152, h = 384) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
-  drawAd(c.getContext('2d'), w, h, coin, art, { trades: coin.trades ?? statsFor(coin).trades });
+  drawAd(c.getContext('2d'), w, h, coin, art, { trades: coin.trades ?? statsFor(coin).trades, local: true });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.minFilter = THREE.LinearMipmapLinearFilter; return t;
 }
 async function artFor(coin) {
   // A pasted coin's logo lives on DexScreener's CDN, which sends no CORS header, so WebGL can't use it.
-  // The 3D board falls back to the type-only ad; the photo boards elsewhere still show the logo.
-  if (coin.img) return null;
+  // The 3D board runs the house campaign with the coin's ticker; the photo boards elsewhere show the logo.
+  if (coin.img) return loadArt('assets/ads/house.jpg');
   return loadArt(artSrc(coin));
 }
 
@@ -218,7 +218,7 @@ export async function createDrive(canvas, { mobile = false, reduce = false, onPa
     const art = await artFor(coin);
     const t = adCanvas(coin, art);
     const old = b.u[which].value; b.u[which].value = t; if (old !== placeholder) old.dispose();
-    (which === 'uA' ? b.colA : b.colB).set(coin.bg);
+    (which === 'uA' ? b.colA : b.colB).set(coin.img || !coin.art ? '#f19530' : coin.bg);
   }
   await fontsReady;
   await Promise.all(SLOTS.map((s, i) => Promise.all([setTex(boards[i], 'uA', COINS[s.a]), setTex(boards[i], 'uB', COINS[s.b])])));

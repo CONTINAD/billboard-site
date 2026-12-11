@@ -1,8 +1,8 @@
-import { boot, resolveCoin, estimate, fmt, money, REDUCE, pick } from './common.js?v=1796957876';
-import { Scene } from './board.js?v=1796957876';
-import { COINS, HOUSE, statsFor, drawAd, loadArt, artSrc, fontsReady, seeded } from './ads.js?v=1796957876';
-import * as snd from './sound.js?v=1796957876';
-import { icon } from './icons.js?v=1796957876';
+import { boot, resolveCoin, estimate, fmt, money, REDUCE, pick } from './common.js?v=1796960052';
+import { Scene } from './board.js?v=1796960052';
+import { COINS, HOUSE, statsFor, drawAd, loadArt, artSrc, logoSrc, fontsReady, seeded } from './ads.js?v=1796960052';
+import * as snd from './sound.js?v=1796960052';
+import { icon } from './icons.js?v=1796960052';
 
 const { lenis } = boot();
 const mobile = () => innerWidth < 700;
@@ -59,7 +59,7 @@ const loads = [
   track(fontsReady),
   track(hero.ready),
   ...[...COINS, HOUSE].map((c) => track(loadArt(artSrc(c)))),
-  track(import('./drive.js?v=1796957876').then((m) => m.createDrive($('driveCanvas'), {
+  track(import('./drive.js?v=1796960052').then((m) => m.createDrive($('driveCanvas'), {
     mobile: mobile(), reduce: REDUCE,
     onPass: (n) => { $('hudPassed').textContent = n; snd.whoosh(); },
     onFlip: (i, on) => { if (on) snd.tick(); },
@@ -109,7 +109,7 @@ async function cityShow(coin) {
 }
 const chips = $('chips');
 ['GOOSE', 'CHONK', 'SNAIL', 'MOTH', 'FROG'].forEach((t) => {
-  const b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.dataset.t = t; b.textContent = '$' + t;
+  const b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.dataset.t = t; b.innerHTML = `<img src="${logoSrc(COINS.find((x) => x.t === t))}" alt="" width="24" height="24">$${t}`;
   b.onclick = () => { const c = COINS.find((x) => x.t === t); cityShow(c); $('estimate').innerHTML = `Example coin. <b>$${t}</b> is made up.`; };
   chips.append(b);
 });
@@ -168,10 +168,9 @@ function rowFor(i, isNew) {
   const coin = COINS[(i * 4 + 1) % COINS.length]; const pl = PLACES[(i * 5 + 2) % PLACES.length]; const st = statsFor(coin);
   const imps = Math.round(2000 + rnd() * 11000); const paid = Math.round(st.trades * (0.04 + rnd() * 0.1));
   const li = document.createElement('li'); if (isNew) li.className = 'new';
-  li.innerHTML = `<a href="coin.html?t=${coin.t}"><span class="sw"><canvas width="168" height="102"></canvas></span>
+  li.innerHTML = `<a href="coin.html?t=${coin.t}"><span class="sw"><img src="${logoSrc(coin)}" alt="" width="52" height="52"></span>
     <span><span class="who">$${coin.t} <span>· ${pl.kind}</span></span><span class="where" style="display:block">${pl.where}</span></span>
     <span class="n"><strong>${fmt(imps)}</strong>${pl.kind === 'Boost' ? 'views' : 'impressions'}</span></a>`;
-  fontsReady.then(async () => drawAd(li.querySelector('canvas').getContext('2d'), 168, 102, coin, await loadArt(artSrc(coin)), {}));
   return { li, coin, pl, paid };
 }
 for (let i = 0; i < 7; i++) rowsEl.append(rowFor(i).li);
@@ -180,7 +179,7 @@ async function featureNext() {
   const coin = COINS[fi % COINS.length]; const f = FS[fi % FS.length]; const st = statsFor(coin); fi++;
   await f.sc.ready; await f.sc.show(0, coin, { trades: st.trades, instant: true });
   FS.forEach((x) => x.d.classList.toggle('on', x === f));
-  $('fT').textContent = '$' + coin.t; $('fM').textContent = `${f.pl.where} · ${pick(['21:47', '22:03', '22:31', '23:12', '00:08'], rnd())}`;
+  $('fT').innerHTML = `<img src="${logoSrc(coin)}" alt="">$${coin.t}`; $('fM').textContent = `${f.pl.where} · ${pick(['21:47', '22:03', '22:31', '23:12', '00:08'], rnd())}`;
   $('fP').textContent = fmt(st.trades); $('feature').href = `coin.html?t=${coin.t}`;
 }
 let feedOn = false;
@@ -260,9 +259,8 @@ if (window.gsap && !REDUCE) {
 (function marquee() {
   const tr = $('mqTrack'); const rnd2 = seeded('mq');
   const items = COINS.map((c, i) => { const pl = PLACES[(i * 3 + 1) % 7]; return { c, pl, plays: Math.round(120 + rnd2() * 520) }; });
-  const one = items.map(({ c, pl, plays }) => `<span class="mq-i"><canvas width="210" height="70"></canvas><b>$${c.t}</b><span>${pl.where.split(',')[0]} · ${fmt(plays)} plays</span></span><span class="mq-d" aria-hidden="true"></span>`).join('');
+  const one = items.map(({ c, pl, plays }) => `<span class="mq-i"><img class="mq-l" src="${logoSrc(c)}" alt="" width="72" height="72"><b>$${c.t}</b><span>${pl.where.split(',')[0]} · ${fmt(plays)} plays</span></span><span class="mq-d" aria-hidden="true"></span>`).join('');
   tr.innerHTML = one + one;
-  fontsReady.then(() => tr.querySelectorAll('canvas').forEach(async (cv, i) => { const c = items[i % items.length].c; drawAd(cv.getContext('2d'), 210, 70, c, await loadArt(artSrc(c)), {}); }));
   if (REDUCE || !window.gsap) return;
   let x = 0, dir = -1, half = 0, on = false; const setX = gsap.quickSetter(tr, 'x', 'px');
   const measure = () => { half = tr.scrollWidth / 2; }; fontsReady.then(measure); addEventListener('resize', measure);

@@ -404,3 +404,22 @@ body.loading { overflow: hidden; }
 .snd[aria-pressed="true"] { box-shadow: none; color: var(--sodium); }
 .nav-right { gap: 22px; }
 .btn-sodium { box-shadow: none; }
+
+/* v4: coin logos everywhere */
+.chip { display: inline-flex; align-items: center; gap: 8px; padding-left: 6px; }
+.chip img { width: 24px; height: 24px; border-radius: 50%; }
+.rows .who img.av { width: 22px; height: 22px; border-radius: 6px; vertical-align: -5px; margin-right: 9px; }
+.feature-cap .t img { width: .78em; height: .78em; border-radius: 50%; vertical-align: -.04em; margin-right: .18em; box-shadow: 0 0 0 2px rgba(255,255,255,.9); }
+.mq-i .mq-l { width: clamp(44px, 4.6vw, 76px); height: clamp(44px, 4.6vw, 76px); border-radius: 50%; box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+.coin-hero .who { display: flex; align-items: center; gap: 14px; margin: 0 0 22px; color: var(--led-2); font-size: 15px; line-height: 1.5; }
+.coin-hero .who .tok-l { width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 0 0 2px rgba(255,255,255,.9); flex: none; }
+.coin-hero .who b { color: var(--led); font-weight: 700; }
+.coin-hero .who .tok-t > b { font-size: 19px; }
+.coin-hero .who .up { color: #39d98a; } .coin-hero .who .dn { color: #ff5a4f; }
+.coin-hero .who .tok-c { flex: none; margin-left: 6px; }
+@media (max-width: 700px) { .coin-hero .who { font-size: 13px; gap: 10px; } .coin-hero .who .tok-l { width: 48px; height: 48px; border-radius: 12px; } .coin-hero .who .tok-c { display: none; } }
+
+.rows .sw { width: 52px; height: 52px; border-radius: 12px; background: none; }
+.rows .sw img { display: block; width: 100%; height: 100%; }
+.feature-cap .t img, .chip img, .mq-i .mq-l { display: inline-block; }
+@media (max-width: 700px) { .rows .sw { width: 44px; height: 44px; border-radius: 10px; } .coin-hero .who .tok-w { display: none; } }

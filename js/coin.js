@@ -1,6 +1,6 @@
-import { boot, fmt, money } from './common.js?v=1796957876';
-import { Scene } from './board.js?v=1796957876';
-import { COINS, byTicker, statsFor, seeded, drawAd, loadArt, artSrc, fontsReady } from './ads.js?v=1796957876';
+import { boot, fmt, money } from './common.js?v=1796960052';
+import { Scene } from './board.js?v=1796960052';
+import { COINS, byTicker, statsFor, seeded, drawAd, loadArt, artSrc, logoSrc, fontsReady } from './ads.js?v=1796960052';
 
 boot();
 const $ = (id) => document.getElementById(id);
@@ -10,14 +10,23 @@ const st = statsFor(coin); const r = seeded(coin.t + 'page');
 document.title = `$${coin.t} · BILLBOARD`;
 $('cT').textContent = '$' + coin.t;
 const wallet = () => { const a = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'; let s = ''; for (let i = 0; i < 8; i++) s += a[Math.floor(r() * a.length)]; return s.slice(0, 4) + '…' + s.slice(4); };
-$('cWho').textContent = `${coin.name} · on pump.fun · ad wallet ${wallet()} (example)`;
+{ // pump.fun-style token row: logo, name, market cap, 24h change, holders, sparkline (example numbers)
+  const q = seeded(coin.t + 'mc'); const mc = 140 + q() * 2300; const chg = q() * 64 - 14; const holders = Math.round(700 + q() * 7400);
+  const mcs = mc >= 1000 ? `$${(mc / 1000).toFixed(2)}M` : `$${mc.toFixed(1)}K`;
+  let v = 50; const pts = Array.from({ length: 48 }, () => { v += (q() - 0.5) * 9 + chg / 60; return v; });
+  const lo = Math.min(...pts), hi = Math.max(...pts); const path = pts.map((p, i) => `${(i / 47 * 140).toFixed(1)},${(38 - (p - lo) / (hi - lo || 1) * 34).toFixed(1)}`).join(' ');
+  $('cWho').innerHTML = `<img class="tok-l" src="${logoSrc(coin)}" alt="${coin.name} logo" width="64" height="64">
+    <span class="tok-t"><b>${coin.name}</b> <span>$${coin.t} · on pump.fun</span><br>
+    <span>MC <b>${mcs}</b> · <b class="${chg >= 0 ? 'up' : 'dn'}">${chg >= 0 ? '▲' : '▼'} ${Math.abs(chg).toFixed(1)}%</b> 24h · ${holders.toLocaleString('en-US')} holders<span class="tok-w"> · ad wallet ${wallet()} (example)</span></span></span>
+    <svg class="tok-c ${chg >= 0 ? 'up' : 'dn'}" viewBox="0 0 140 40" width="140" height="40" aria-hidden="true"><polyline points="${path}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+}
 
 const hero = new Scene($('coinScene'), 'desert', { small: mobile, res: mobile ? 720 : 1200, focus: [0.75, 0.3], anchor: mobile ? [0.5, 0.26] : [0.68, 0.34], boardMax: mobile ? 0.9 : 0, alt: 'A desert highway at dusk with a roadside digital billboard' });
 hero.ready.then(() => { hero.boards[0].has = true; setTimeout(() => hero.show(0, coin, { trades: st.trades }), 400); });
 
 $('stats').innerHTML = [
   [fmt(st.trades), 'trades paid for ads'], [money(st.fees * 0.7).replace(/\.\d+$/, ''), 'fees sent to the ad wallet'],
-  [money(st.spent * 0.7).replace(/\.\d+$/, ''), 'spent on placements'], [fmt(st.imps / 1000) + 'k', 'estimated impressions'],
+  [money(st.spent * 0.7).replace(/\.\d+$/, ''), 'spent on placements'], [st.imps >= 1e6 ? (st.imps / 1e6).toFixed(2) + 'M' : fmt(st.imps / 1000) + 'k', 'estimated impressions'],
 ].map(([a, b]) => `<div><strong>${a}</strong>${b}</div>`).join('');
 
 const SPOTS = [
