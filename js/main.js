@@ -1,8 +1,8 @@
-import { boot, resolveCoin, estimate, fmt, money, REDUCE, pick } from './common.js?v=1796957320';
-import { Scene } from './board.js?v=1796957320';
-import { COINS, HOUSE, statsFor, drawAd, loadArt, artSrc, fontsReady, seeded } from './ads.js?v=1796957320';
-import * as snd from './sound.js?v=1796957320';
-import { icon } from './icons.js?v=1796957320';
+import { boot, resolveCoin, estimate, fmt, money, REDUCE, pick } from './common.js?v=1796957876';
+import { Scene } from './board.js?v=1796957876';
+import { COINS, HOUSE, statsFor, drawAd, loadArt, artSrc, fontsReady, seeded } from './ads.js?v=1796957876';
+import * as snd from './sound.js?v=1796957876';
+import { icon } from './icons.js?v=1796957876';
 
 const { lenis } = boot();
 const mobile = () => innerWidth < 700;
@@ -59,7 +59,7 @@ const loads = [
   track(fontsReady),
   track(hero.ready),
   ...[...COINS, HOUSE].map((c) => track(loadArt(artSrc(c)))),
-  track(import('./drive.js?v=1796957320').then((m) => m.createDrive($('driveCanvas'), {
+  track(import('./drive.js?v=1796957876').then((m) => m.createDrive($('driveCanvas'), {
     mobile: mobile(), reduce: REDUCE,
     onPass: (n) => { $('hudPassed').textContent = n; snd.whoosh(); },
     onFlip: (i, on) => { if (on) snd.tick(); },
@@ -191,8 +191,8 @@ const startFeed = () => {
 };
 if (window.ScrollTrigger) ScrollTrigger.create({ trigger: '#running', start: 'top 80%', onEnter: startFeed }); else startFeed();
 document.querySelectorAll('[data-count]').forEach((el) => {
-  const to = +el.dataset.count; if (REDUCE || !window.gsap) { el.textContent = fmt(to); return; }
-  const o = { v: 0 }; gsap.to(o, { v: to, duration: 1.6, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true }, onUpdate: () => (el.textContent = fmt(o.v)) });
+  const to = +el.dataset.count; const sf = el.dataset.suffix || ''; if (REDUCE || !window.gsap) { el.textContent = fmt(to) + sf; return; }
+  const o = { v: 0 }; gsap.to(o, { v: to, duration: 1.6, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true }, onUpdate: () => (el.textContent = fmt(o.v) + sf) });
 });
 
 /* ---------- house coin ---------- */
@@ -279,5 +279,5 @@ if (window.gsap && !REDUCE) {
 $('snd').addEventListener('click', () => {
   const on = snd.toggle(); const b = $('snd');
   b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Sound on. Turn sound off' : 'Sound off. Turn sound on');
-  b.querySelector('svg').outerHTML = icon(on ? 'volume-2' : 'volume-x');
+  b.querySelector('svg').outerHTML = icon(on ? 'volume-2' : 'volume-x'); b.querySelector('.snd-l').textContent = on ? 'Sound on' : 'Sound off';
 });

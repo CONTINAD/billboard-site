@@ -1,7 +1,7 @@
 // The drive: a scroll-scrubbed night road lined with digital boards.
 // One WebGL canvas, fog, screens with a signal shader, fake bloom (additive halos on the screens only).
 import * as THREE from '../vendor/three.module.min.js';
-import { COINS, HOUSE, drawAd, loadArt, artSrc, statsFor, fontsReady } from './ads.js?v=1796957320';
+import { COINS, HOUSE, drawAd, loadArt, artSrc, statsFor, fontsReady } from './ads.js?v=1796957876';
 
 const SIG_V = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
 const SIG_F = `
@@ -109,17 +109,42 @@ export async function createDrive(canvas, { mobile = false, reduce = false, onPa
   haze.position.set(0, 26, -540); scene.add(haze);
 
   // skyline silhouettes with a few lit windows
-  const sky = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: '#06080c', fog: false }), 70);
-  const win = []; const m4 = new THREE.Matrix4(); const rnd = mulberry(7);
-  for (let i = 0; i < 70; i++) {
-    const side = i % 2 ? 1 : -1; const x = side * (40 + rnd() * 170); const z = -360 - rnd() * 200; const w = 14 + rnd() * 26; const h = 20 + rnd() * 90;
-    m4.compose(new THREE.Vector3(x, h / 2 - 1, z), new THREE.Quaternion(), new THREE.Vector3(w, h, w)); sky.setMatrixAt(i, m4);
-    for (let k = 0; k < 16; k++) if (rnd() < 0.55) win.push(x + (rnd() - .5) * w * .8, 3 + rnd() * (h - 6), z + w / 2 + .2);
+  // skyline: instanced towers with a procedural window grid (lit at random), plus red aviation lights on top
+  const FAC_V = `varying vec3 vW; varying vec3 vN; varying float vSeed;
+    void main(){ vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.0); vW = w.xyz;
+      vN = normalize(mat3(instanceMatrix) * normal); vSeed = instanceMatrix[3].x * 0.137 + instanceMatrix[3].z * 0.071;
+      gl_Position = projectionMatrix * viewMatrix * w; }`;
+  const FAC_F = `varying vec3 vW; varying vec3 vN; varying float vSeed;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)) + vSeed * 91.3) * 43758.5453); }
+    void main(){
+      vec3 base = vec3(.022, .027, .036);
+      if (abs(vN.y) > .5) { gl_FragColor = vec4(base * .7, 1.); return; }
+      float u = abs(vN.x) > .5 ? vW.z : vW.x;
+      vec2 g = vec2(u / 1.5, vW.y / 3.1); vec2 c = floor(g); vec2 f = fract(g);
+      float win = step(.3, f.x) * step(f.x, .7) * step(.36, f.y) * step(f.y, .66);
+      float zone = h(floor(c / vec2(6., 4.)) + 11.); // whole office floors on or off, not a checkerboard
+      float r = h(c); float lit = step(.6, zone) * step(.55, r) * win + step(.97, r) * win;
+      vec3 warm = vec3(1., .74, .42), cool = vec3(.62, .78, 1.);
+      vec3 wc = mix(warm, cool, step(.95, h(c + 7.))) * (.55 + .45 * h(c + 3.));
+      float dim = win * (1. - min(lit, 1.)) * .018;
+      vec3 col = base + vec3(dim) + wc * min(lit, 1.) * .55;
+      col *= .75 + .25 * smoothstep(0., 60., vW.y);
+      gl_FragColor = vec4(col, 1.);
+    }`;
+  const NB = mobile ? 46 : 80;
+  const sky = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.ShaderMaterial({ vertexShader: FAC_V, fragmentShader: FAC_F }), NB);
+  const m4 = new THREE.Matrix4(); const rnd = mulberry(7); const beacons = [];
+  for (let i = 0; i < NB; i++) {
+    const side = i % 2 ? 1 : -1; const near = i < NB * 0.35;
+    const x = side * (near ? 52 + rnd() * 60 : 70 + rnd() * 190); const z = near ? -140 - rnd() * 280 : -330 - rnd() * 230;
+    const w = 12 + rnd() * 22; const h = near ? 30 + rnd() * 50 : 30 + rnd() * 120;
+    m4.compose(new THREE.Vector3(x, h / 2 - 1, z), new THREE.Quaternion(), new THREE.Vector3(w, h, w * (0.7 + rnd() * 0.6))); sky.setMatrixAt(i, m4);
+    if (h > 80) beacons.push(x, h + 0.6, z);
   }
   scene.add(sky);
-  const winG = new THREE.BufferGeometry(); winG.setAttribute('position', new THREE.Float32BufferAttribute(win, 3));
-  scene.add(new THREE.Points(winG, new THREE.PointsMaterial({ color: '#ffcf8a', size: 2.2, sizeAttenuation: false, transparent: true, opacity: .8, fog: false })));
-
+  const bG = new THREE.BufferGeometry(); bG.setAttribute('position', new THREE.Float32BufferAttribute(beacons, 3));
+  const beaconM = new THREE.PointsMaterial({ color: '#ff3b30', size: 3.2, sizeAttenuation: false, transparent: true, opacity: 1, fog: false });
+  scene.add(new THREE.Points(bG, beaconM));
   // road + shoulders
   const road = new THREE.Mesh(new THREE.PlaneGeometry(30, 1100), new THREE.MeshBasicMaterial({ map: roadTex() }));
   road.rotation.x = -Math.PI / 2; road.position.set(0, 0, -480); scene.add(road);
@@ -253,6 +278,7 @@ export async function createDrive(canvas, { mobile = false, reduce = false, onPa
     place(progress);
     if (!reduce) stepCars(dt);
     const time = (now - t0) / 1000;
+    beaconM.opacity = 0.25 + 0.75 * (Math.sin(time * 2.4) > 0.55 ? 1 : 0.15);
     ray.setFromCamera(mouse, camera); const hit = mouse.x < 5 ? ray.intersectObjects(screens)[0] : null;
     let n = 0;
     for (const b of boards) {

@@ -17,7 +17,7 @@
 <link rel="preload" as="image" href="assets/scenes/freeway.jpg" media="(min-width: 700px)">
 <link rel="preload" as="image" href="assets/scenes/freeway-s.jpg" media="(max-width: 699px)">
 <link rel="stylesheet" href="vendor/lenis.css">
-<link rel="stylesheet" href="css/site.css?v=1796957320">
+<link rel="stylesheet" href="css/site.css?v=1796957876">
 </head>
 <body class="loading">
 <div class="loader" id="loader" aria-hidden="true">
@@ -28,10 +28,10 @@
 <header class="nav" id="nav">
   <a class="mark" href="./" aria-label="Billboard home"><i></i>BILLBOARD</a>
   <nav class="nav-links" aria-label="Sections">
-    <a href="#how">How it works</a><a href="#running">Running now</a><a href="coin.html?t=GOOSE">Coin page</a><a href="#faq">FAQ</a>
+    <a href="#how">How it works</a><a href="coin.html?t=GOOSE">Coin page</a><a href="#faq">FAQ</a>
   </nav>
   <div class="nav-right">
-    <button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Sound off. Turn sound on"><span data-icon="volume-x"></span><span class="snd-l">Sound</span></button>
+    <button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Sound off. Turn sound on"><span data-icon="volume-x"></span><span class="snd-l">Sound off</span></button>
     <span class="pill" title="Launching and ad buying are not live. Numbers are simulated."><b></b>Preview</span>
     <a class="btn btn-sodium" href="launch.html">Launch a coin</a>
   </div>
@@ -49,10 +49,11 @@
         <label class="sr" for="pasteHeroIn">Coin link, address or ticker</label>
         <span data-icon="link"></span>
         <input id="pasteHeroIn" name="q" placeholder="Paste a pump.fun link or $TICKER" spellcheck="false">
-        <button class="btn btn-sodium" type="submit">Put it on the board</button>
+        <button class="btn btn-led" type="submit">Put it on the board</button>
       </form>
     </div>
     <div class="plate" id="plate" aria-live="polite">
+    <span class="meta">Board 0412 · 48 × 14 ft LED · 34.05° N 118.24° W</span>
     <div class="now"><b></b><span>Now showing</span> <span id="plateT">$GOOSE</span></div>
     <span class="roll"><span id="plateWhere">I-405 S, Los Angeles · slot 1 of 8</span></span>
     <span class="roll"><span id="platePaid">Paid for by 4,812 trades</span></span>
@@ -63,16 +64,16 @@
 <section class="drive" id="drive" aria-label="A night drive past screens paid for by trades">
   <div class="drive-stick">
     <canvas id="driveCanvas" aria-hidden="true"></canvas>
-    <div class="drive-ch" data-ch="0"><p class="kicker"><span data-icon="clock"></span>9:41 pm, I-10 West</p><h2 class="h2">Every trade buys<br>a few seconds.</h2></div>
-    <div class="drive-ch" data-ch="1"><p class="kicker"><span data-icon="monitor"></span>Digital boards</p><h2 class="h2">Screens sell<br>by the play.</h2><p class="drive-sub">About eight seconds a slot, bid by the play. No contracts, no media buyer.</p></div>
-    <div class="drive-ch" data-ch="2"><p class="kicker"><span data-icon="repeat"></span>Slot change</p><h2 class="h2">The slot flips.<br>Next coin up.</h2><p class="drive-sub">Each screen you just passed changed ads as you got close. That’s a real board’s rhythm.</p></div>
+    <div class="drive-ch" data-ch="0"><p class="kicker">9:41 pm, I-10 West</p><h2 class="h2">Every trade buys<br>a few seconds.</h2></div>
+    <div class="drive-ch" data-ch="1"><p class="kicker">Digital boards</p><h2 class="h2">Screens sell<br>by the play.</h2><p class="drive-sub">About eight seconds a slot, bid by the play. No contracts, no media buyer.</p></div>
+    <div class="drive-ch" data-ch="2"><p class="kicker">Slot change</p><h2 class="h2">The slot flips.<br>Next coin up.</h2><p class="drive-sub">Each screen you just passed changed ads as you got close. That’s a real board’s rhythm.</p></div>
     <div class="drive-ch drive-end" data-ch="3">
       <h2 class="h2">This one’s<br>yours.</h2>
       <form class="paste" id="pasteDrive" autocomplete="off">
         <label class="sr" for="pasteDriveIn">Coin link, address or ticker</label>
         <span data-icon="link"></span>
         <input id="pasteDriveIn" name="q" placeholder="Paste a pump.fun link or $TICKER" spellcheck="false">
-        <button class="btn btn-sodium" type="submit">Put it up</button>
+        <button class="btn btn-led" type="submit">Put it up</button>
       </form>
       <p class="drive-est" id="driveEst" aria-live="polite">Paste any Solana coin and it goes up on this board.</p>
     </div>
@@ -91,7 +92,7 @@
       <label class="sr" for="pasteCityIn">Coin link, address or ticker</label>
       <span data-icon="link"></span>
       <input id="pasteCityIn" name="q" placeholder="pump.fun link, contract address or $TICKER" spellcheck="false">
-      <button class="btn btn-sodium" type="submit">Run it</button>
+      <button class="btn btn-led" type="submit">Run it</button>
     </form>
     <p class="estimate" id="estimate">One design, cut for every face it buys. Paste a live coin to see what its fees would pay for.</p>
   </div>
@@ -100,7 +101,7 @@
 <section class="how" id="how" aria-labelledby="howT">
   <div class="wrap">
     <div class="how-head">
-      <div><p class="kicker"><span data-icon="repeat"></span>How it works</p><h2 class="h2" id="howT">Trades in.<br>Ads out.</h2></div>
+      <div><p class="kicker"><i>01</i>How it works</p><h2 class="h2" id="howT">Trades in.<br>Ads out.</h2></div>
       <p class="lede">Your coin already earns a creator fee on every trade. BILLBOARD turns a share of it into ads you can drive past.</p>
     </div>
     <div class="steps">
@@ -143,11 +144,11 @@
 <section class="feed" id="running" aria-labelledby="runT">
   <div class="wrap">
     <div class="feed-head">
-      <div><p class="kicker"><span data-icon="radio"></span>Running now</p><h2 class="h2" id="runT">Paid for<br>by trades.</h2></div>
+      <div><p class="kicker"><i>02</i>Running now</p><h2 class="h2" id="runT">Paid for<br>by trades.</h2></div>
       <div class="totals">
         <div><strong data-count="18412">0</strong>plays bought</div>
-        <div><strong data-count="421">0</strong>k impressions</div>
-        <div><strong data-count="96">0</strong>k trades paying</div>
+        <div><strong data-count="421" data-suffix="k">0</strong>impressions</div>
+        <div><strong data-count="96" data-suffix="k">0</strong>trades paying</div>
       </div>
     </div>
     <div class="feed-grid">
@@ -171,7 +172,7 @@
 <section class="house" aria-labelledby="houseT">
   <div class="scene" id="houseScene"></div>
   <div class="wrap">
-    <p class="kicker"><span data-icon="megaphone"></span>The house coin</p>
+    <p class="kicker"><i>03</i>The house coin</p>
     <h2 class="h2" id="houseT">$BILLBOARD buys itself back.</h2>
     <p class="lede">We keep 10% of every ad budget. All of it buys $BILLBOARD on the open market. More coins advertising means more buying.</p>
     <div class="house-split">
@@ -183,7 +184,7 @@
 
 <section class="faq" id="faq" aria-labelledby="faqT">
   <div class="wrap faq-grid">
-    <div><p class="kicker"><span data-icon="eye"></span>Straight answers</p><h2 class="h2" id="faqT">Fine<br>print.</h2></div>
+    <div><p class="kicker"><i>04</i>Straight answers</p><h2 class="h2" id="faqT">Fine<br>print.</h2></div>
     <div>
       <details class="qa" open><summary>Is ad buying live?<span data-icon="chevron-down"></span></summary>
         <p>No. This is a preview. Launching, fee routing and ad buying are not switched on yet, and the numbers on this page are simulated.</p></details>
@@ -217,6 +218,6 @@
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/SplitText.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script type="module" src="js/main.js?v=1796957320"></script>
+<script type="module" src="js/main.js?v=1796957876"></script>
 </body>
 </html>
