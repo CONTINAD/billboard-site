@@ -140,7 +140,7 @@ export function drawAd(ctx, W, H, coin, art, opts = {}) {
     ctx.fillText(tick, pad + lk * 1.28, ly + lk * 0.5 + ts * 0.3);
     const tw = ctx.measureText(tick).width;
     ctx.globalAlpha = 0.82; ctx.font = `700 ${Math.round(lk * 0.34)}px ${BODY}`;
-    ctx.fillText('on pump.fun', pad + lk * 1.28 + tw + lk * 0.28, ly + lk * 0.5 + ts * 0.3 - ts * 0.02);
+    if (!opts.clean) ctx.fillText('on pump.fun', pad + lk * 1.28 + tw + lk * 0.28, ly + lk * 0.5 + ts * 0.3 - ts * 0.02);
     ctx.globalAlpha = 1;
     if (trades) { // small plate, bottom right corner, like the legal line on a real poster
       const txt = `PAID FOR BY ${trades.toLocaleString('en-US')} TRADES`; const fs = Math.round(H * 0.042);
