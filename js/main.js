@@ -1,8 +1,8 @@
-import { boot, resolveCoin, estimate, fmt, money, REDUCE, pick } from './common.js?v=1796960052';
-import { Scene } from './board.js?v=1796960052';
-import { COINS, HOUSE, statsFor, drawAd, loadArt, artSrc, logoSrc, fontsReady, seeded } from './ads.js?v=1796960052';
-import * as snd from './sound.js?v=1796960052';
-import { icon } from './icons.js?v=1796960052';
+import { boot, resolveCoin, estimate, fmt, money, REDUCE, pick } from './common.js?v=1796962007';
+import { Scene, compFor } from './board.js?v=1796962007';
+import { COINS, HOUSE, statsFor, drawAd, loadArt, artSrc, logoSrc, fontsReady, seeded } from './ads.js?v=1796962007';
+import * as snd from './sound.js?v=1796962007';
+import { icon } from './icons.js?v=1796962007';
 
 const { lenis } = boot();
 const mobile = () => innerWidth < 700;
@@ -59,7 +59,7 @@ const loads = [
   track(fontsReady),
   track(hero.ready),
   ...[...COINS, HOUSE].map((c) => track(loadArt(artSrc(c)))),
-  track(import('./drive.js?v=1796960052').then((m) => m.createDrive($('driveCanvas'), {
+  track(import('./drive.js?v=1796962007').then((m) => m.createDrive($('driveCanvas'), {
     mobile: mobile(), reduce: REDUCE,
     onPass: (n) => { $('hudPassed').textContent = n; snd.whoosh(); },
     onFlip: (i, on) => { if (on) snd.tick(); },
@@ -176,7 +176,7 @@ function rowFor(i, isNew) {
 for (let i = 0; i < 7; i++) rowsEl.append(rowFor(i).li);
 let fn = 7;
 async function featureNext() {
-  const coin = COINS[fi % COINS.length]; const f = FS[fi % FS.length]; const st = statsFor(coin); fi++;
+  const f = FS[fi % FS.length]; const coin = COINS.find((c) => compFor(f.pl.scene, c)) || COINS[fi % COINS.length]; const st = statsFor(coin); fi++;
   await f.sc.ready; await f.sc.show(0, coin, { trades: st.trades, instant: true });
   FS.forEach((x) => x.d.classList.toggle('on', x === f));
   $('fT').innerHTML = `<img src="${logoSrc(coin)}" alt="">$${coin.t}`; $('fM').textContent = `${f.pl.where} · ${pick(['21:47', '22:03', '22:31', '23:12', '00:08'], rnd())}`;

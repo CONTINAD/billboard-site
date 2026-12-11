@@ -1,8 +1,12 @@
 // A Flow render with live boards mapped onto its blank faces (CSS matrix3d homography).
-import { SCENES } from './scenes.js?v=1796960052';
-import { drawAd, loadArt, artSrc, fontsReady } from './ads.js?v=1796960052';
+import { SCENES } from './scenes.js?v=1796962007';
+import { drawAd, loadArt, artSrc, fontsReady } from './ads.js?v=1796962007';
 
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Flow composites: the ad photographed into the scene. Static boards use these; only a pasted coin falls back to the live overlay.
+const COMP = new Set('city-goose coast-otter desert-chonk desert-claw desert-egg desert-frog desert-goose desert-house desert-moth desert-otter desert-pigeon desert-snail desert2-pigeon desert3-goose freeway-chonk freeway-claw freeway-egg freeway-frog freeway-goose freeway-moth freeway-otter freeway-pigeon freeway-snail freeway2-snail overpass-claw shelter-egg underpass-chonk'.split(' '));
+export const compFor = (key, coin) => (coin && !coin.img && coin.art && COMP.has(`${key}-${coin.art}`) ? `${key}-${coin.art}` : null);
 
 function solve(A, b) {
   const n = b.length;
@@ -32,7 +36,10 @@ function ledFinish(ctx, W, H) {
   const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.2, W / 2, H / 2, Math.max(W, H) * 0.72);
   v.addColorStop(0, 'rgb(255,255,255)'); v.addColorStop(1, 'rgb(196,192,186)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
   ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.1; ctx.fillStyle = '#4a5a66'; ctx.fillRect(0, 0, W, H); // night haze lifts the blacks
-  ctx.globalAlpha = 0.07;
+  ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = 0.16; ctx.fillStyle = '#000';
+  const p = Math.max(3, Math.round(H / 150)); for (let y = 0; y < H; y += p) ctx.fillRect(0, y, W, 1); // LED rows
+  ctx.globalAlpha = 0.07; for (let x = 0; x < W; x += p) ctx.fillRect(x, 0, 1, H);
+  ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.07;
   const s = ctx.createLinearGradient(0, 0, W * 0.6, H); s.addColorStop(0, '#fff'); s.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = s; ctx.fillRect(0, 0, W, H);
   ctx.restore();
 }
@@ -69,6 +76,7 @@ export class Scene {
     oy = sh >= ch ? Math.min(0, Math.max(ch - sh, oy)) : Math.max(0, Math.min(ch - sh, oy));
     this.img.style.width = sw + 'px'; this.img.style.height = sh + 'px'; this.img.style.transform = `translate(${ox}px,${oy}px)`;
     this.box = { ox, oy, sw, sh, cw, ch };
+    for (const im of this.el.querySelectorAll('.scene-comp')) { im.style.width = sw + 'px'; im.style.height = sh + 'px'; im.style.transform = `translate(${ox}px,${oy}px)`; }
     for (const b of this.boards) {
       const dst = b.q.map(([x, y]) => [ox + x * sw, oy + y * sh]);
       b.c.style.transform = quadCss(b.W, b.H, grow(dst, 1.014));
@@ -78,8 +86,32 @@ export class Scene {
     this.onlayout && this.onlayout(this);
   }
   rect(i = 0) { const p = this.boards[i]?.screen; if (!p) return null; const xs = p.map((v) => v[0]), ys = p.map((v) => v[1]); return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys), bl: p[3], br: p[2] }; }
+  // Swap in the Flow composite: the screen wipes top to bottom inside the board, then its light spill fades up around it.
+  async photo(name, instant) {
+    if (this.comp === name) return; this.comp = name;
+    const mk = () => { const im = new Image(); im.className = 'scene-img scene-comp'; im.alt = this.o.alt; im.draggable = false; im.src = `assets/comp/${name}${this.o.small ? '-s' : ''}.jpg`; return im; };
+    const full = mk(); try { await full.decode(); } catch (e) {}
+    if (this.comp !== name) return;
+    const old = [...this.el.querySelectorAll('.scene-comp')];
+    const fin = () => { old.forEach((o) => o.remove()); this.el.classList.add('photo'); };
+    if (instant || REDUCE || (!old.length && !this.boards.some((b) => b.has))) { this.el.append(full); this.layout(); fin(); return; }
+    const q = this.d.quads[0].map(([x, y]) => `${(x * 100).toFixed(2)}% ${(y * 100).toFixed(2)}%`);
+    const scr = mk(); scr.style.clipPath = `polygon(${q[0]},${q[1]},${q[1]},${q[0]})`; scr.style.transition = 'clip-path .46s steps(12,end)';
+    full.style.opacity = '0'; full.style.transition = 'opacity .7s ease .38s';
+    this.el.append(full, scr); this.layout();
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    scr.style.clipPath = `polygon(${q[0]},${q[1]},${q[2]},${q[3]})`; full.style.opacity = '1';
+    await new Promise((r) => setTimeout(r, 1120)); scr.remove(); fin();
+  }
+  unphoto() {
+    if (!this.comp) return; this.comp = null; this.el.classList.remove('photo');
+    for (const im of this.el.querySelectorAll('.scene-comp')) { im.style.transition = 'opacity .5s ease'; im.style.opacity = '0'; setTimeout(() => im.remove(), 520); }
+  }
   async show(i, coin, opts = {}) {
     const b = this.boards[i]; if (!b) return;
+    const comp = !opts.live && compFor(this.key, coin);
+    if (comp) { if (i === 0) await this.photo(comp, opts.instant); return; }
+    if (this.comp) { this.unphoto(); b.has = false; }
     await fontsReady; const art = await loadArt(artSrc(coin));
     const bctx = b.buf.getContext('2d'); drawAd(bctx, b.W, b.H, coin, art, opts); ledFinish(bctx, b.W, b.H);
     if (b.gctx) { b.gctx.clearRect(0, 0, b.g.width, b.g.height); b.gctx.drawImage(b.buf, 0, 0, b.g.width, b.g.height); }

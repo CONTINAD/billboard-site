@@ -1,6 +1,6 @@
-import { boot, fmt, money } from './common.js?v=1796960052';
-import { Scene } from './board.js?v=1796960052';
-import { COINS, byTicker, statsFor, seeded, drawAd, loadArt, artSrc, logoSrc, fontsReady } from './ads.js?v=1796960052';
+import { boot, fmt, money } from './common.js?v=1796962007';
+import { Scene, compFor } from './board.js?v=1796962007';
+import { COINS, byTicker, statsFor, seeded, drawAd, loadArt, artSrc, logoSrc, fontsReady } from './ads.js?v=1796962007';
 
 boot();
 const $ = (id) => document.getElementById(id);
@@ -37,6 +37,8 @@ const SPOTS = [
   { scene: 'overpass', where: 'I-90 E, Chicago IL', focus: [0.34, 0.36] },
   { kind: 'boost', where: 'DexScreener boost ×10, 12 hours' },
 ];
+const shot = SPOTS.filter((s) => s.kind || compFor(s.scene, coin));
+if (shot.length > 1) SPOTS.splice(0, SPOTS.length, ...shot);
 const days = ['Dec 9', 'Dec 7', 'Dec 6', 'Dec 4', 'Dec 2', 'Nov 30'];
 const hist = $('hist'); const rows = [];
 SPOTS.forEach((s, i) => {

@@ -59,7 +59,9 @@ body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-in
 /* ---------- scenes ---------- */
 .scene { position: absolute; inset: 0; overflow: hidden; background: var(--night); }
 .scene-img { position: absolute; left: 0; top: 0; transform-origin: 0 0; user-select: none; }
-.board { position: absolute; left: 0; top: 0; transform-origin: 0 0; backface-visibility: hidden; filter: saturate(.9) contrast(.94) brightness(1.03); }
+.board { position: absolute; left: 0; top: 0; transform-origin: 0 0; backface-visibility: hidden; filter: saturate(.9) contrast(.94) brightness(1.03) blur(.45px); }
+.scene.photo > .board, .scene.photo > .board-glow { visibility: hidden; }
+.scene-comp { will-change: opacity; }
 .board-glow { position: absolute; left: 0; top: 0; transform-origin: 0 0; filter: blur(28px) saturate(1.4); opacity: .55; mix-blend-mode: screen; pointer-events: none; }
 
 /* ---------- hero ---------- */
